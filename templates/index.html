@@ -1,1 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline File Compressor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="brand-mark" aria-hidden="true">↘</div>
+      <div>
+        <p class="eyebrow">PRIVATE · LOCAL · FREE</p>
+        <h1>Offline file compressor</h1>
+        <p class="subtitle">Compress PDFs and images without uploading them anywhere.</p>
+      </div>
+      <div class="local-pill"><span></span> Running locally</div>
+    </header>
 
+    <form id="compress-form">
+      <section class="card upload-card">
+        <label id="drop-zone" class="drop-zone" for="files">
+          <input id="files" name="files" type="file" multiple
+                 accept=".pdf,.jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff">
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <strong>Drop files here or choose files</strong>
+          <small>PDF, JPG, PNG, WebP, BMP or TIFF · Up to 50 files</small>
+        </label>
+        <div id="file-list" class="file-list" aria-live="polite"></div>
+      </section>
+
+      <section class="card settings-card">
+        <div class="section-heading">
+          <div>
+            <p class="step">COMPRESSION</p>
+            <h2>Choose the result you want</h2>
+          </div>
+        </div>
+
+        <div class="mode-grid" role="radiogroup" aria-label="Compression mode">
+          <label class="mode-option selected">
+            <input type="radio" name="mode" value="target" checked>
+            <span><strong>Target size</strong><small>Fit within a size range</small></span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="mode" value="quality">
+            <span><strong>Quality</strong><small>Use one quality level</small></span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="mode" value="smallest">
+            <span><strong>Smallest</strong><small>Prioritize minimum size</small></span>
+          </label>
+        </div>
+
+        <div id="target-controls" class="control-panel">
+          <div class="field-pair">
+            <label>Minimum size <span class="input-with-unit"><input name="target_min_kb" type="number" min="0" value="20"><b>KB</b></span></label>
+            <label>Maximum size <span class="input-with-unit"><input name="target_max_kb" type="number" min="1" value="500" required><b>KB</b></span></label>
+          </div>
+          <p class="hint">The maximum is enforced when possible. Files smaller than the minimum are not padded.</p>
+          <label class="range-label" for="minimum-quality">Lowest acceptable quality <output id="minimum-quality-value">35</output></label>
+          <input id="minimum-quality" name="minimum_quality" type="range" min="10" max="80" value="35">
+        </div>
+
+        <div id="quality-controls" class="control-panel hidden">
+          <label class="range-label" for="quality">Output quality <output id="quality-value">75</output></label>
+          <input id="quality" name="quality" type="range" min="10" max="95" value="75">
+          <div class="range-legend"><span>Smaller</span><span>Sharper</span></div>
+        </div>
+
+        <div class="advanced-heading">
+          <p class="step">OPTIONS</p>
+        </div>
+        <div class="options-grid">
+          <label>Image output
+            <select name="image_format">
+              <option value="auto">Same as input (default)</option>
+              <option value="jpeg">JPEG</option>
+              <option value="webp">WebP</option>
+              <option value="png">PNG</option>
+            </select>
+          </label>
+          <label>PDF method
+            <select name="pdf_mode">
+              <option value="preserve">Preserve text and links</option>
+              <option value="auto">Auto: preserve, then stronger</option>
+              <option value="rasterize">Strong: convert pages to images</option>
+            </select>
+          </label>
+          <label>Password for encrypted PDFs
+            <input name="password" type="password" autocomplete="off" placeholder="Optional">
+          </label>
+        </div>
+        <div class="check-row">
+          <label class="check"><input name="allow_resize" type="checkbox" checked><span>Allow resolution reduction to reach the target</span></label>
+          <label class="check"><input name="grayscale" type="checkbox"><span>Convert to grayscale</span></label>
+        </div>
+        <div class="notice"><strong>PDF note:</strong> Strong compression can remove selectable text, links, forms and accessibility information.</div>
+      </section>
+
+      <button id="submit-button" class="primary-button" type="submit">
+        <span>Compress files</span><b aria-hidden="true">→</b>
+      </button>
+    </form>
+
+    <section id="progress-card" class="card progress-card hidden" aria-live="polite">
+      <div class="spinner"></div>
+      <div><strong>Compressing locally…</strong><p>Larger PDFs may take a few minutes.</p></div>
+    </section>
+
+    <section id="results-card" class="card results-card hidden" aria-live="polite">
+      <div class="results-heading">
+        <div><p class="step">RESULTS</p><h2>Compression complete</h2></div>
+        <a id="download-button" class="download-button" href="#">Download</a>
+      </div>
+      <div id="results-list"></div>
+    </section>
+
+    <footer>
+      <p>Everything runs at <code>127.0.0.1</code>. Temporary results are removed when the program stops.</p>
+    </footer>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
