@@ -269,6 +269,3 @@ Do not commit `.venv`, `__pycache__`, `.pyc` files or generated compressed files
 
 Review dependency notices before redistributing bundled binaries.
 
-## License
-
-This project is available under the [MIT License](LICENSE).
